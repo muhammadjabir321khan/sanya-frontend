@@ -3,7 +3,7 @@ import type { SupplierRfqSummary } from '~/types/api'
 import {
   Bookmark, Bot, Boxes, Calculator, ReceiptText, ClipboardCheck, ClipboardList, Handshake, Camera, Car, Contact, Lightbulb, ChartColumn, ChartPie, Check, ChevronDown, FileText, Inbox, LayoutGrid, LifeBuoy, LogOut, MessagesSquare, Package, PanelLeftClose, Warehouse, Wrench,
   Moon, PanelLeftOpen, Plus, Settings, ShieldAlert, ShoppingBag, ShoppingCart, Star, Sun, Truck,
-  ShieldCheck, Route as RouteIcon,
+  ShieldCheck, Route as RouteIcon, Megaphone, Gift, Users,
 } from 'lucide-vue-next'
 import type { Component } from 'vue'
 
@@ -85,6 +85,9 @@ const groups = computed<Group[]>(() => {
     if (auth.can('messages')) sell.splice(2, 0, { to: '/supplier/messages', label: t('nav.messages'), icon: MessagesSquare, badge: unreadMessages.value?.seller || undefined })
     if (auth.can('orders.view')) sell.push({ to: '/supplier/cases', label: t('nav.cases'), icon: ShieldAlert }, { to: '/supplier/reviews', label: t('nav.reviews'), icon: Star })
     if (auth.can('reports.view')) sell.push({ to: '/supplier/insights', label: t('nav.insights'), icon: Lightbulb }, { to: '/supplier/reports', label: t('nav.reports'), icon: ChartColumn })
+    if (auth.can('billing.manage')) sell.push({ to: '/supplier/sponsored', label: t('nav.sponsored'), icon: Megaphone })
+    if (auth.can('inventory.manage')) sell.push({ to: '/supplier/group-deals', label: t('nav.groupDeals'), icon: Users }) // roadmap B6
+    sell.push({ to: '/rewards', label: t('nav.rewards'), icon: Gift }) // loyalty points (roadmap B5)
     out.push({ label: t('nav.groups.selling'), items: sell })
     const buy: Item[] = []
     if (c.can_buy && (auth.can('orders.create') || auth.can('rfqs.create'))) buy.push({ to: '/assistant', label: t('nav.assistant'), icon: Bot })
@@ -116,6 +119,8 @@ const groups = computed<Group[]>(() => {
       ...(auth.can('orders.view') ? [{ to: '/garage/saved', label: t('nav.saved'), icon: Bookmark }] : []),
     ]
     if (auth.can('reports.view')) buy.push({ to: '/garage/reports', label: t('nav.reports'), icon: ChartColumn })
+    if (auth.can('orders.create')) buy.push({ to: '/group-deals', label: t('nav.groupDeals'), icon: Users }) // roadmap B6
+    buy.push({ to: '/rewards', label: t('nav.rewards'), icon: Gift }) // loyalty points (roadmap B5)
     out.push({ label: t('nav.groups.buying'), items: buy })
   }
   const driver = auth.company?.membership?.role === 'driver'

@@ -9,7 +9,7 @@ const auth = useAuthStore()
 
 const { data, error } = await useAsyncData(`product-${route.params.id}`, async () => {
   const res = await api<MarketListing>(`/marketplace/listings/${route.params.id}`, { company: false })
-  return { listing: res.data, otherOffers: Number(res.meta.other_offers ?? 0) }
+  return { listing: res.data, otherOffers: Number(res.meta.other_offers ?? 0), groupDeal: (res.meta.group_deal ?? null) as { id: string; price: number; deadline: string } | null }
 })
 if (error.value || !data.value) throw createError({ statusCode: 404, statusMessage: t('market.notFound'), fatal: true })
 
@@ -149,6 +149,9 @@ useSeoMeta({
           </NuxtLink>
         </div>
 
+        <NuxtLink v-if="data.groupDeal" :to="`/group-deals/${data.groupDeal.id}`" class="flex items-center justify-between gap-2 rounded-xl bg-brand-50 px-4 py-3 text-sm font-medium text-brand-700 hover:bg-brand-100" data-testid="group-deal-link">
+          {{ $t('group.onProduct', { price: formatMoney(data.groupDeal.price, locale) }) }}<ChevronRight class="size-4 rtl:rotate-180" aria-hidden="true" />
+        </NuxtLink>
         <NuxtLink v-if="listing.part && data.otherOffers" :to="{ path: '/products', query: { part: listing.part.id } }" class="inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:text-brand-600">
           {{ $t('market.otherOffers', { n: data.otherOffers }, data.otherOffers) }}<ChevronRight class="size-4 rtl:rotate-180" aria-hidden="true" />
         </NuxtLink>

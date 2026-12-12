@@ -27,6 +27,7 @@ const form = reactive({
   vehicle_id: '',
   vin: '',
   po_number: '',
+  reward_id: '', // a free-delivery voucher taken with loyalty points (roadmap B5)
 })
 const poRequired = computed(() => !!auth.company?.require_po_number)
 
@@ -49,10 +50,19 @@ const { data: preview, error: previewError, refresh } = await useAsyncData(
       quotation_id: quotationId.value ?? undefined,
       delivery_method: form.delivery_method,
       delivery_emirate: emirate.value,
+      reward_id: form.delivery_method === 'delivery' ? form.reward_id || undefined : undefined,
     },
   })).data,
 )
-watch([() => form.delivery_method, emirate], () => refresh())
+watch([() => form.delivery_method, emirate, () => form.reward_id], () => refresh())
+// Drop a chosen voucher when it no longer applies (pickup, or the order ships free anyway).
+watch(preview, (p) => {
+  if (form.reward_id && !p?.vouchers.some((v) => v.id === form.reward_id)) form.reward_id = ''
+})
+const useVoucher = computed({
+  get: () => !!form.reward_id,
+  set: (on: boolean) => { form.reward_id = on ? preview.value?.vouchers[0]?.id ?? '' : '' },
+})
 
 const errors = ref<Record<string, string>>({})
 const general = ref('')
@@ -91,6 +101,7 @@ async function place() {
         vehicle_id: form.vehicle_id || undefined,
         vin: !form.vehicle_id && form.vin.trim() ? form.vin.replace(/\s+/g, '').toUpperCase() : undefined,
         approval_note: needsApproval.value ? approvalNote.value.trim() || undefined : undefined,
+        reward_id: form.delivery_method === 'delivery' ? form.reward_id || undefined : undefined,
       },
     })
     if (supplierId.value) cart.refresh().catch(() => {})
@@ -202,6 +213,14 @@ async function place() {
 
         <section class="pub-card space-y-3">
           <h2 class="font-semibold text-slate-900">{{ $t('checkout.payment') }}</h2>
+          <label v-if="preview.vouchers.length" class="flex cursor-pointer gap-3 rounded-xl border p-4 transition" :class="useVoucher ? 'border-brand-600 bg-brand-50' : 'border-slate-200'">
+            <input v-model="useVoucher" type="checkbox" class="mt-1">
+            <span>
+              <span class="font-medium">{{ $t('rewards.useVoucher') }}</span>
+              <span class="block text-sm text-slate-600">{{ $t('rewards.useVoucherHelp', preview.vouchers.length) }}</span>
+            </span>
+          </label>
+          <p v-if="errors.reward_id" class="field-error">{{ errors.reward_id }}</p>
           <label v-for="m in preview.payment_methods" :key="m" class="flex cursor-pointer gap-3 rounded-xl border p-4 transition" :class="form.payment_method === m ? 'border-brand-600 bg-brand-50' : 'border-slate-200'">
             <input v-model="form.payment_method" type="radio" :value="m" class="mt-1">
             <span>
@@ -236,7 +255,7 @@ async function place() {
             <div class="flex justify-between"><dt>{{ $t('checkout.subtotal') }}</dt><dd dir="ltr">{{ formatMoney(preview.totals.subtotal, locale) }}</dd></div>
             <div class="flex justify-between text-slate-600">
               <dt>{{ $t('checkout.deliveryFee') }}</dt>
-              <dd dir="ltr">{{ preview.totals.delivery_fee ? formatMoney(preview.totals.delivery_fee, locale) : $t('checkout.free') }}</dd>
+              <dd dir="ltr">{{ preview.totals.delivery_fee ? formatMoney(preview.totals.delivery_fee, locale) : form.reward_id ? $t('rewards.freeWithVoucher') : $t('checkout.free') }}</dd>
             </div>
             <div class="flex justify-between text-base font-semibold"><dt>{{ $t('checkout.total') }}</dt><dd dir="ltr">{{ formatMoney(preview.totals.total, locale) }}</dd></div>
             <p class="text-xs text-slate-500">

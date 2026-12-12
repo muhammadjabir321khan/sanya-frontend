@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ArrowRightLeft, Car, ChevronLeft, ChevronRight, PackageSearch, SlidersHorizontal } from 'lucide-vue-next'
-import type { MarketListing, Pagination, PartCondition, VehicleSelection } from '~/types/api'
+import type { MarketListing, Pagination, PartCondition, SponsoredResult, VehicleSelection } from '~/types/api'
 
 // Public marketplace search: what verified suppliers have in stock. Server-rendered; state lives in the URL.
 const route = useRoute()
@@ -25,10 +25,15 @@ const { data: result, pending } = await useAsyncData(
         'condition[]': list(q.condition), brand: q.brand, supplier: q.supplier, part: q.part, min_price: q.min_price, max_price: q.max_price, sort: q.sort, page: q.page,
       },
     })
-    return { items: res.data, pagination: res.meta.pagination as Pagination }
+    return { items: res.data, pagination: res.meta.pagination as Pagination, sponsored: (res.meta.sponsored ?? []) as SponsoredResult[] }
   },
   { watch: [query] },
 )
+
+// Sponsored results are paid places (roadmap A13): labelled, and a click is counted for the supplier.
+const countClick = (placement: string) => {
+  api(`/sponsored/${placement}/click`, { method: 'POST', company: false }).catch(() => {})
+}
 
 // ---- filters (all pushed into the URL) ----
 const vehicle = ref<VehicleSelection>({
@@ -138,7 +143,16 @@ const goPage = (p: number) => router.push({ query: { ...route.query, page: p > 1
           </EmptyState>
         </div>
 
-        <ul v-else-if="result" class="grid grid-cols-2 gap-4 lg:grid-cols-3" :class="{ 'opacity-60 transition-opacity': pending }">
+        <section v-if="result?.sponsored.length" class="mb-6" :aria-label="$t('sponsored.label')" data-testid="sponsored-results">
+          <ul class="grid grid-cols-2 gap-4 lg:grid-cols-3">
+            <li v-for="s in result.sponsored" :key="s.placement" class="flex flex-col" @click.capture="countClick(s.placement)">
+              <p class="mb-1.5 text-xs font-medium text-slate-500" :title="$t('sponsored.why')">{{ $t('sponsored.label') }}</p>
+              <ListingCard :listing="s.listing" class="w-full flex-1" />
+            </li>
+          </ul>
+        </section>
+
+        <ul v-if="result && result.items.length" class="grid grid-cols-2 gap-4 lg:grid-cols-3" :class="{ 'opacity-60 transition-opacity': pending }">
           <li v-for="l in result.items" :key="l.id" class="flex"><ListingCard :listing="l" class="w-full" /></li>
         </ul>
 

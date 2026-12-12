@@ -27,7 +27,7 @@ const { locale } = useI18n()
       <div class="flex justify-between"><dt>{{ $t('checkout.subtotal') }}</dt><dd dir="ltr">{{ formatMoney(order.subtotal, locale) }}</dd></div>
       <div class="flex justify-between text-slate-600">
         <dt>{{ $t('checkout.deliveryFee') }}</dt>
-        <dd dir="ltr">{{ Number(order.delivery_fee) ? formatMoney(order.delivery_fee, locale) : $t('checkout.free') }}</dd>
+        <dd dir="ltr">{{ Number(order.delivery_fee) ? formatMoney(order.delivery_fee, locale) : order.delivery_waived ? $t('rewards.freeWithVoucher') : $t('checkout.free') }}</dd>
       </div>
       <div class="flex justify-between font-semibold"><dt>{{ $t('checkout.total') }}</dt><dd dir="ltr">{{ formatMoney(order.total, locale) }}</dd></div>
       <p v-if="order.vat_registered" class="text-xs text-slate-500">{{ $t('checkout.vat') }} {{ formatMoney(order.vat_amount, locale) }}</p>

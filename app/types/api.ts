@@ -606,6 +606,8 @@ export interface CheckoutPreview {
   lines: { name: string; part_number: string | null; condition: PartCondition; quantity: number; unit_price: string; line_total: number; available: boolean }[]
   totals: OrderTotals
   payment_methods: PaymentMethod[]
+  // Free-delivery vouchers the buyer can use on this order (roadmap B5)
+  vouchers: { id: string; ends_at: string }[]
 }
 
 export interface OrderItem {
@@ -679,6 +681,7 @@ export interface Order {
   currency: string
   subtotal: string
   delivery_fee: string
+  delivery_waived?: string | null // a free-delivery reward covered the fee (roadmap B5)
   vat_amount: string
   total: string
   amount_paid: string
@@ -785,7 +788,7 @@ export interface Plan {
 export interface SubscriptionInvoice {
   id: string
   number: string
-  kind: 'new' | 'renewal' | 'upgrade' | 'manual'
+  kind: 'new' | 'renewal' | 'upgrade' | 'manual' | 'sponsored'
   description: string
   period_start: string | null
   period_end: string | null
@@ -1603,4 +1606,105 @@ export interface AssistantChatSummary {
   id: string
   title: string
   updated_at: string
+}
+
+// Sponsored listings (roadmap A13)
+export interface SponsoredResult {
+  placement: string
+  listing: MarketListing
+}
+
+export interface SponsorableListing {
+  id: string
+  title: string
+  oem_number: string | null
+  category: string | null
+  price_weekly: number | null
+}
+
+export interface SponsoredQuote {
+  starts_on: string
+  ends_on: string
+  weeks: number
+  price_weekly: number
+  subtotal: number
+  vat: number
+  total: number
+  slots: number
+  available: boolean
+  reason: 'full' | 'listing_booked' | null
+  next_free: string | null
+}
+
+export interface SponsoredPlacement {
+  id: string
+  listing: { id: string; title: string } | null
+  category: string | null
+  starts_on: string
+  ends_on: string
+  weeks: number
+  subtotal: number
+  status: 'pending_payment' | 'paid' | 'cancelled'
+  live: boolean
+  cancel_reason: string | null
+  impressions: number
+  clicks: number
+  invoice: { id: string; number: string; status: 'open' | 'paid' | 'void'; total: number; due_at: string | null } | null
+}
+
+// Loyalty points (roadmap B5)
+export type RewardKey = 'free_delivery' | 'priority_matching'
+
+export interface RewardsState {
+  enabled: boolean
+  balance: number
+  earning: { buyer_per_aed: number | null; seller_per_aed: number | null; review: number | null }
+  catalogue: { key: RewardKey; points: number; days: number | null; allowed: boolean; affordable: boolean }[]
+  grants: {
+    id: string
+    reward: RewardKey
+    points: number
+    status: 'available' | 'used' | 'active' | 'scheduled' | 'expired'
+    starts_at: string | null
+    ends_at: string | null
+    order: { id: string; number: string } | null
+    value: number | null
+  }[]
+  history: { points: number; kind: 'order' | 'review' | 'redeem' | 'adjust'; note: string | null; created_at: string | null }[]
+}
+
+// Group buying (roadmap B6)
+export interface GroupDeal {
+  id: string
+  listing: MarketListing | null
+  supplier: { name: string; slug: string } | null
+  regular_price: number
+  deal_price: number
+  saving_pct: number
+  target_type: 'quantity' | 'buyers'
+  target: number
+  max_per_buyer: number | null
+  deadline: string
+  note: string | null
+  status: 'open' | 'closing' | 'settling' | 'reached' | 'failed' | 'cancelled'
+  committed_quantity: number
+  committed_buyers: number
+  progress: number
+  reached: boolean
+  cancel_reason: string | null
+}
+
+export interface GroupCommitment {
+  id: string
+  quantity: number
+  status: 'active' | 'withdrawn' | 'ordered' | 'failed' | 'lapsed'
+  checkout: { delivery_method: DeliveryMethod; branch_id?: number; delivery_emirate?: string; delivery_area?: string; delivery_address?: string; contact_name?: string; contact_phone?: string; notes?: string }
+  order: { id: string; number: string } | null
+  failure_reason: string | null
+  updated_at: string | null
+}
+
+export interface SupplierGroupDeal extends GroupDeal {
+  orders: { id: string; number: string; quantity: number }[]
+  failed: number
 }
