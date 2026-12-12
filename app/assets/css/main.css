@@ -1,0 +1,351 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/noto-sans-arabic";
+
+/*
+ * SaniyaParts design tokens.
+ * Public pages (default layout) are light. The signed-in portal is the "glass" theme: frosted
+ * translucent panels over a deep navy backdrop (see .glass below). Pages are written once with
+ * slate / surface / status tokens; the .glass scope re-points those tokens, so every portal page
+ * follows without per-page dark styles.
+ */
+@theme {
+  --font-sans: "Inter Variable", "Noto Sans Arabic Variable", ui-sans-serif, system-ui, sans-serif;
+
+  /* Brand: a warm trade orange, paired with dark navy text. */
+  --color-brand-50: #fff5ed;
+  --color-brand-100: #ffe6d2;
+  --color-brand-200: #ffc8a1;
+  --color-brand-300: #ffa066;
+  --color-brand-500: #ff6a00;
+  --color-brand-600: #ea580c;
+  --color-brand-700: #c2410c;
+  --color-brand-900: #431407;
+
+  /* Dark ink for headers, heroes and footers on public pages. */
+  --color-ink: #0b1628;
+  --color-ink-2: #10203a;
+
+  /* Accent used for "in progress" pills and highlights in the glass theme. */
+  --color-lime: #fb923c;
+
+  /* Theme-aware highlight: orange with white text on light pages, light orange with dark text in glass. */
+  --color-accent: #ea580c;
+  --color-accent-ink: #ffffff;
+
+  /* Card / input background, and floating layers (menus, dropdowns). */
+  --color-surface: #ffffff;
+  --color-popover: #ffffff;
+  --color-canvas: #f3f6f6;
+
+  /* Status: text tone, soft background, dot. Colour means state, never decoration. */
+  --color-success: #0f6e47;
+  --color-success-soft: #ebf8f1;
+  --color-success-dot: #16a364;
+  --color-warning: #9a4a07;
+  --color-warning-soft: #fef6e1;
+  --color-warning-dot: #f2a10c;
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fef1f1;
+  --color-danger-dot: #e5383b;
+  --color-info: #1d4ed8;
+  --color-info-soft: #eef4ff;
+  --color-info-dot: #3b82f6;
+  --color-neutral: #4b5565;
+  --color-neutral-soft: #f1f3f6;
+  --color-neutral-dot: #94a0b2;
+}
+
+/* ---------- Glass theme (portal) ---------- */
+.glass {
+  color-scheme: dark;
+
+  /* Slate becomes white at increasing opacity: text, borders and hovers all follow. */
+  --color-slate-50: rgb(255 255 255 / 0.04);
+  --color-slate-100: rgb(255 255 255 / 0.07);
+  --color-slate-200: rgb(255 255 255 / 0.1);
+  --color-slate-300: rgb(255 255 255 / 0.16);
+  --color-slate-400: rgb(255 255 255 / 0.42);
+  --color-slate-500: rgb(255 255 255 / 0.58);
+  --color-slate-600: rgb(255 255 255 / 0.68);
+  --color-slate-700: rgb(255 255 255 / 0.8);
+  --color-slate-800: rgb(255 255 255 / 0.88);
+  --color-slate-900: rgb(255 255 255 / 0.95);
+  --color-slate-950: #ffffff;
+
+  --color-surface: rgb(255 255 255 / 0.06);
+  --color-popover: rgb(22 33 42 / 0.97);
+
+  --color-brand-50: rgb(251 146 60 / 0.12);
+  --color-brand-100: rgb(251 146 60 / 0.2);
+  --color-brand-200: rgb(251 146 60 / 0.32);
+  --color-brand-700: #fdba74;
+  --color-brand-900: #fff1e6;
+
+  --color-success: #86efb5;
+  --color-success-soft: rgb(52 211 153 / 0.14);
+  --color-success-dot: #34d399;
+  --color-warning: #fcd57a;
+  --color-warning-soft: rgb(251 191 36 / 0.14);
+  --color-warning-dot: #fbbf24;
+  --color-danger: #fca5a5;
+  --color-danger-soft: rgb(248 113 113 / 0.15);
+  --color-danger-dot: #f87171;
+  --color-info: #a9c8ff;
+  --color-info-soft: rgb(96 165 250 / 0.15);
+  --color-info-dot: #60a5fa;
+  --color-neutral: rgb(255 255 255 / 0.72);
+  --color-neutral-soft: rgb(255 255 255 / 0.08);
+  --color-neutral-dot: rgb(255 255 255 / 0.45);
+
+  --color-accent: #fb923c;
+  --color-accent-ink: #1f0d02;
+
+  @apply text-slate-900;
+}
+
+/* Solid brand fills (buttons) stay strong; brand-coloured text and links lift for contrast on glass. */
+:where(.glass) :is(.text-brand-500, .text-brand-600, .hover\:text-brand-600:hover) {
+  color: #fdba74;
+}
+
+/* The backdrop behind the glass: deep navy, with soft light from the corners. */
+.glass-backdrop {
+  background:
+    radial-gradient(60rem 40rem at 0% 0%, rgb(249 115 22 / 0.16), transparent 60%),
+    radial-gradient(50rem 40rem at 100% 10%, rgb(99 102 241 / 0.24), transparent 60%),
+    linear-gradient(160deg, #0b1628 0%, #0c1a2e 55%, #08111f 100%);
+  background-attachment: fixed;
+}
+
+@layer base {
+  html {
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-canvas text-slate-900;
+  }
+
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-500;
+  }
+
+  ::selection {
+    @apply bg-brand-200;
+  }
+}
+
+/* ---------- Shared primitives ---------- */
+@utility glass-panel {
+  @apply rounded-2xl border border-white/10 bg-white/[0.06] shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_10px_30px_-12px_rgb(0_0_0/0.45)] backdrop-blur-xl;
+  /* The portal's light theme: the same panels as plain white cards. */
+  .portal-light & {
+    @apply border-slate-200/80 bg-white shadow-[0_1px_2px_rgb(15_33_41/0.04),0_8px_24px_-12px_rgb(15_33_41/0.08)] backdrop-blur-none;
+  }
+}
+
+/* Light portal backdrop: a soft canvas with a hint of the brand orange in the corner. */
+.portal-light {
+  background:
+    radial-gradient(50rem 30rem at 0% 0%, rgb(249 115 22 / 0.07), transparent 60%),
+    radial-gradient(40rem 30rem at 100% 0%, rgb(99 102 241 / 0.06), transparent 60%),
+    #eef2f4;
+}
+
+@utility input {
+  @apply block h-9 w-full rounded-lg border border-slate-300 bg-surface px-3 text-sm shadow-xs transition-colors outline-none placeholder:text-slate-400 hover:border-slate-400 focus:border-brand-500 focus:ring-3 focus:ring-brand-100 disabled:opacity-60;
+}
+
+textarea.input,
+select[multiple].input {
+  @apply h-auto py-2;
+}
+
+@utility label {
+  @apply mb-1.5 block text-[13px] font-medium text-slate-700;
+}
+
+@utility btn {
+  @apply inline-flex h-9 items-center justify-center gap-2 rounded-lg px-3.5 text-sm font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@utility btn-primary {
+  @apply btn bg-brand-600 text-white shadow-xs hover:bg-brand-700;
+  /* On dark glass the main action is lime, as in the portal's accents. */
+  .glass & {
+    @apply bg-lime text-[#1f0d02] shadow-[0_6px_20px_-8px_rgb(251_146_60/0.55)] hover:bg-[#fdba74];
+  }
+}
+
+@utility btn-secondary {
+  @apply btn border border-slate-300 bg-surface text-slate-800 shadow-xs hover:border-slate-400 hover:bg-slate-50;
+}
+
+@utility btn-ghost {
+  @apply btn text-slate-700 hover:bg-slate-100;
+}
+
+@utility btn-danger {
+  @apply btn bg-red-600 text-white shadow-xs hover:bg-red-700;
+}
+
+/* Cards are glass panels in the portal and plain white cards on public pages. */
+@utility card {
+  @apply rounded-2xl border border-slate-200 bg-surface p-5;
+  .glass & {
+    @apply backdrop-blur-xl shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_10px_30px_-12px_rgb(0_0_0/0.45)];
+  }
+}
+
+@utility surface {
+  @apply rounded-2xl border border-slate-200 bg-surface;
+  .glass & {
+    @apply backdrop-blur-xl shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_10px_30px_-12px_rgb(0_0_0/0.45)];
+  }
+}
+
+@utility section-title {
+  @apply text-[15px] font-semibold tracking-tight text-slate-900;
+}
+
+@utility field-error {
+  @apply mt-1 text-xs text-danger;
+}
+
+@utility kbd {
+  @apply inline-flex h-5 min-w-5 items-center justify-center rounded border border-slate-200 bg-slate-50 px-1 text-[11px] font-medium text-slate-500;
+}
+
+/*
+ * Data tables. `.dt-card` is the container (<DataTable> uses it); `.dt` styles any plain <table>
+ * the same way: small muted header labels, 52 px rows with a hairline between them, a hover tint,
+ * tabular numbers. :where() keeps the selectors weak so utilities on a cell (text-end, w-…) win.
+ */
+@layer components {
+  .dt-card {
+    @apply overflow-hidden rounded-2xl border border-slate-200 bg-surface;
+  }
+  .glass .dt-card {
+    @apply backdrop-blur-xl shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_10px_30px_-12px_rgb(0_0_0/0.45)];
+  }
+  .dt {
+    @apply w-full border-separate border-spacing-0 text-sm;
+  }
+  .dt :where(thead th) {
+    @apply sticky top-0 z-[1] h-10 border-b border-slate-200 bg-slate-50 px-4 text-start text-[11px] font-medium tracking-wider whitespace-nowrap text-slate-500 uppercase;
+  }
+  .glass .dt :where(thead th) {
+    @apply bg-[rgb(20_32_40/0.92)] backdrop-blur;
+  }
+  .dt :where(tbody td) {
+    @apply h-[52px] border-b border-slate-100 px-4 py-2 align-middle tabular-nums;
+  }
+  .dt :where(tbody tr:last-child td) {
+    @apply border-b-0;
+  }
+  .dt :where(tbody tr:not(.dt-static)) {
+    @apply transition-colors hover:bg-slate-50;
+  }
+  .dt-wrap {
+    @apply overflow-x-auto rounded-2xl border border-slate-200 bg-surface;
+  }
+  .dt-sort {
+    @apply -mx-1 inline-flex items-center gap-1 rounded px-1 py-0.5 tracking-wider uppercase transition hover:text-slate-900;
+  }
+  .dt-progress {
+    @apply absolute inset-x-0 top-0 z-[2] h-0.5 overflow-hidden;
+    background: linear-gradient(90deg, transparent, var(--color-lime), transparent);
+    background-size: 40% 100%;
+    background-repeat: no-repeat;
+    animation: dt-progress 1.1s ease-in-out infinite;
+  }
+  .dt-page {
+    @apply grid h-8 min-w-8 place-items-center rounded-lg px-2 text-xs text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 disabled:pointer-events-none disabled:opacity-35;
+  }
+  .dt-page-current {
+    @apply bg-slate-200 font-semibold text-slate-950;
+  }
+}
+@keyframes dt-progress {
+  from { background-position: -40% 0; }
+  to { background-position: 140% 0; }
+}
+
+/* Compact tables inside a card: no header band, 40 px rows, flush with the card's padding. */
+@layer components {
+  .dt.dt-compact :where(thead th) {
+    @apply static h-9 bg-transparent px-3 backdrop-blur-none;
+  }
+  .dt.dt-compact :where(tbody td) {
+    @apply h-10 px-3 py-1.5;
+  }
+  .dt.dt-compact :where(th, td):first-child {
+    @apply ps-0;
+  }
+  .dt.dt-compact :where(th, td):last-child {
+    @apply pe-0;
+  }
+}
+
+/*
+ * Overlay scrollbars (OverlayScrollbars, see <ScrollArea>): a slim rounded thumb with no track,
+ * dark on the light pages and light on glass. It widens a little while hovered or dragged.
+ */
+.os-theme-sp {
+  --os-size: 10px;
+  --os-padding-perpendicular: 3px;
+  --os-padding-axis: 4px;
+  --os-track-border-radius: 999px;
+  --os-track-bg: transparent;
+  --os-track-bg-hover: transparent;
+  --os-track-bg-active: transparent;
+  --os-handle-border-radius: 999px;
+  --os-handle-bg: rgb(15 23 42 / 0.22);
+  --os-handle-bg-hover: rgb(15 23 42 / 0.38);
+  --os-handle-bg-active: rgb(15 23 42 / 0.5);
+  --os-handle-min-size: 32px;
+  --os-handle-perpendicular-size: 4px;
+  --os-handle-perpendicular-size-hover: 6px;
+  --os-handle-perpendicular-size-active: 6px;
+  --os-handle-interactive-area-offset: 3px;
+}
+.glass .os-theme-sp {
+  --os-handle-bg: rgb(255 255 255 / 0.18);
+  --os-handle-bg-hover: rgb(255 255 255 / 0.32);
+  --os-handle-bg-active: rgb(255 255 255 / 0.45);
+}
+
+/* Anything still using the browser's scrollbar (the page itself, textareas) gets a slim themed one. */
+.glass,
+.glass * {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.18) transparent;
+}
+
+/* Sign-in forms: taller fields with an icon on the start side; a red edge when invalid. */
+@utility auth-input {
+  @apply h-11 rounded-xl;
+}
+.input[aria-invalid='true'] {
+  border-color: color-mix(in oklab, var(--color-danger-dot) 70%, transparent);
+}
+
+/* Public pages: white cards with a hairline border and a soft shadow, on the canvas colour. */
+@utility pub-card {
+  @apply rounded-2xl border border-slate-200/70 bg-white p-5;
+}
+@utility pub-card-title {
+  @apply mb-3 text-[11px] font-medium tracking-[0.12em] text-slate-400 uppercase;
+}
+
+/* "Built by" credit: colour logo on light surfaces, white logo inside the glass theme. */
+.built-by-dark { display: none; }
+.glass .built-by-light { display: none; }
+.glass .built-by-dark { display: inline; }
