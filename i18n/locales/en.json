@@ -56,7 +56,8 @@
     "myRoute": "My route",
     "sponsored": "Sponsored listings",
     "rewards": "Rewards",
-    "groupDeals": "Group deals"
+    "groupDeals": "Group deals",
+    "cardPayments": "Card payments"
   },
   "home": {
     "title": "Spare parts from verified suppliers",
@@ -1042,7 +1043,9 @@
     "vinPlaceholder": "17 letters and numbers",
     "vinHint": "A VIN has 17 letters and numbers (no I, O or Q).",
     "fitCovered": "Fit guarantee: the supplier must confirm these parts fit this VIN. If a part still turns out wrong, the case goes straight to the SaniyaParts team if the supplier disagrees.",
-    "fitNeedsVin": "This vehicle has no VIN saved, so the fit check does not apply. Add the VIN to the vehicle, or type it in instead."
+    "fitNeedsVin": "This vehicle has no VIN saved, so the fit check does not apply. Add the VIN to the vehicle, or type it in instead.",
+    "card": "Pay by card",
+    "cardHelp": "Enter your card on Stripe's secure page. It is held now and charged only when the supplier confirms."
   },
   "order": {
     "title": "Orders",
@@ -1081,7 +1084,8 @@
     },
     "paymentMethods": {
       "cod": "Cash on delivery",
-      "supplier_direct": "Paid to supplier"
+      "supplier_direct": "Paid to supplier",
+      "card": "Card"
     },
     "deliveryMethods": {
       "delivery": "Delivery",
@@ -3502,5 +3506,55 @@
       "cancelled": "Cancelled"
     },
     "onProduct": "Group deal: {price} each if enough garages join"
+  },
+  "card": {
+    "title": "Card payment",
+    "awaitingBuyer": "Pay by card to send this order to the supplier. Your card is only held now; it is charged when the supplier confirms the order.",
+    "awaitingSupplier": "Waiting for the buyer to pay by card. You can confirm once the card payment is held.",
+    "notFinished": "The card payment was not finished. You can try again.",
+    "pay": "Pay {amount} by card",
+    "payWindow": "Unpaid card orders are cancelled after an hour and the parts are released.",
+    "heldBuyer": "{amount} is held on your card. It is charged when the supplier confirms; if the order is cancelled first, the hold is released.",
+    "heldSupplier": "{amount} is held on the buyer's card. Confirming the order charges it into your Stripe account.",
+    "captured": "Paid by card: {amount} on {date}.",
+    "released": "The card hold was released. Nothing was charged.",
+    "cancelled": "The order was cancelled before it was paid. Nothing was charged.",
+    "refunded": "{amount} refunded to the card",
+    "fee": "Platform card fee: {amount} (taken by Stripe from this payment).",
+    "feeShort": "fee {amount}",
+    "confirmAndCharge": "Confirm and charge the card",
+    "settingsTitle": "Card payments",
+    "settingsIntro": "Let garages pay you by card at checkout. You link your own Stripe account: card orders are your sales and the money goes straight to your account, never through SaniyaParts.",
+    "notAvailable": "Card payments are not available yet. Garages can pay on delivery or directly to you.",
+    "stripeAccount": "Your Stripe account",
+    "state": {
+      "connected": "Taking card payments",
+      "pending": "Setup not finished",
+      "restricted": "Stripe needs more details",
+      "paused": "Paused"
+    },
+    "connect": "Link a Stripe account",
+    "connectHelp": "Stripe asks for your trade licence, bank account and the people who own the business. You can use an existing Stripe account or open a new one.",
+    "finish": "Continue on Stripe",
+    "finishHelp": "Your Stripe setup is not finished yet. Continue where you left off.",
+    "restrictedHelp": "Stripe has paused card payments on your account until it gets more details. Continue on Stripe to see what is missing.",
+    "connectedHelp": "Garages can choose to pay you by card at checkout. Payouts, refunds and disputes are in your own Stripe dashboard.",
+    "pausedHelp": "Card payments are paused. Garages can still pay on delivery or directly to you.",
+    "payoutsPending": "Stripe has not switched on payouts to your bank yet. Payments wait in your Stripe balance until it does.",
+    "pause": "Pause card payments",
+    "resume": "Take card payments again",
+    "how1": "The card is held at checkout and charged only when you confirm the order. If you reject it, the hold is released.",
+    "how2": "If you cancel a confirmed order, or agree a refund on a return, the money goes back to the card from your Stripe account.",
+    "how3": "SaniyaParts' card fee is {pct}% of the order plus {vat}% VAT, taken by Stripe from each payment. Stripe's own processing fees also apply.",
+    "recent": "Recent card payments",
+    "totals": "Last 30 days: {amount} charged, {fees} in platform fees",
+    "noPayments": "No card payments yet.",
+    "status": {
+      "awaiting": "Waiting for payment",
+      "authorised": "Held",
+      "captured": "Paid",
+      "released": "Hold released",
+      "cancelled": "Not paid"
+    }
   }
 }

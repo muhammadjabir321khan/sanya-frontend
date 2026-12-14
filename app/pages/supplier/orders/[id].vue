@@ -94,6 +94,8 @@ const firstError = computed(() => general.value || Object.values(errors.value).f
       {{ order.cancelled_by ? $t(`order.cancelledBy.${order.cancelled_by}`) : '' }}<template v-if="order.cancel_reason">: {{ order.cancel_reason }}</template>
     </p>
 
+    <OrderCardPayment v-if="order.card" :order="order" side="supplier" />
+
     <!-- Next step for the supplier -->
     <section v-if="manage && order.status !== 'cancelled'" class="card space-y-3">
       <div v-if="order.can.confirm" class="space-y-3">
@@ -106,7 +108,7 @@ const firstError = computed(() => general.value || Object.values(errors.value).f
           <p v-if="errors.fit_confirmed" class="field-error mt-1">{{ errors.fit_confirmed }}</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button type="button" class="btn-primary" :disabled="busy || (needsFit && !fitChecked)" @click="act('confirm', needsFit ? { fit_confirmed: true } : undefined)">{{ $t('order.s.confirm') }}</button>
+          <button type="button" class="btn-primary" :disabled="busy || (needsFit && !fitChecked)" @click="act('confirm', needsFit ? { fit_confirmed: true } : undefined)">{{ order.card?.status === 'authorised' ? $t('card.confirmAndCharge') : $t('order.s.confirm') }}</button>
           <button v-if="needsFit" type="button" class="btn-ghost text-danger" @click="doesNotFit">{{ $t('fit.doesNotFit') }}</button>
           <button type="button" class="btn-ghost text-danger" @click="panel = 'reject'">{{ $t('order.s.reject') }}</button>
         </div>

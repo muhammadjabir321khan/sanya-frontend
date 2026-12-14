@@ -83,7 +83,7 @@ async function place() {
   errors.value = {}
   general.value = ''
   try {
-    const res = await api<Order | { approval_required: true; approval: { id: string } }>('/orders', {
+    const res = await api<(Order & { card_checkout_url?: string | null }) | { approval_required: true; approval: { id: string } }>('/orders', {
       method: 'POST',
       body: {
         supplier_id: supplierId.value ?? undefined,
@@ -106,6 +106,8 @@ async function place() {
     })
     if (supplierId.value) cart.refresh().catch(() => {})
     if ('approval_required' in res.data) await navigateTo(`/garage/approvals/${res.data.approval.id}`)
+    // Card: on to Stripe's page to hold the card (if Stripe could not be reached, the order page offers a retry).
+    else if (res.data.card_checkout_url) await navigateTo(res.data.card_checkout_url, { external: true })
     else await navigateTo(`/garage/orders/${res.data.id}`)
   } catch (e) {
     if (e instanceof ApiError) {

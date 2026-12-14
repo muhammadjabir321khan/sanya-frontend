@@ -550,7 +550,7 @@ export interface AppNotification {
 // ---------------------------------------------------------------- Phase 5: cart, orders, delivery
 
 export type OrderStatus = 'pending_confirmation' | 'confirmed' | 'processing' | 'ready_for_pickup' | 'dispatched' | 'out_for_delivery' | 'delivered' | 'completed' | 'cancelled' | 'return_requested' | 'disputed'
-export type PaymentMethod = 'cod' | 'supplier_direct'
+export type PaymentMethod = 'cod' | 'supplier_direct' | 'card'
 export type PaymentStatus = 'pending' | 'paid' | 'partially_paid' | 'failed' | 'refunded' | 'cancelled'
 export type DeliveryMethod = 'delivery' | 'pickup'
 export type DeliveryStatus = 'pending_acceptance' | 'assigned' | 'accepted' | 'picked_up' | 'out_for_delivery' | 'delivered' | 'failed' | 'cancelled'
@@ -708,6 +708,8 @@ export interface Order {
   invoice?: { id: string; number: string; issued_at: string | null } | null
   history?: { to: OrderStatus; note: string | null; at: string }[]
   amount_refunded?: string
+  /** Card payment through Stripe Connect (payment_method card). fee_total is shown to the supplier only. */
+  card?: OrderCard | null
   review?: Review | null
   cases?: { id: string; number: string; status: DisputeStatus; reason: DisputeReason; created_at: string }[]
   can: Record<string, boolean>
@@ -1707,4 +1709,32 @@ export interface GroupCommitment {
 export interface SupplierGroupDeal extends GroupDeal {
   orders: { id: string; number: string; quantity: number }[]
   failed: number
+}
+
+/** A card order's payment: awaiting (buyer to pay), authorised (held), captured, released or cancelled. */
+export interface OrderCard {
+  status: 'awaiting' | 'authorised' | 'captured' | 'released' | 'cancelled'
+  amount: string
+  amount_refunded: string
+  authorised_at: string | null
+  captured_at: string | null
+  released_at: string | null
+  fee_total: string | null
+}
+
+/** GET /supplier/card-payments: the supplier's Stripe account and card payments. */
+export interface SupplierCardState {
+  available: boolean
+  fee_percent: number
+  vat_rate: number
+  account: {
+    state: 'connected' | 'pending' | 'restricted' | 'paused'
+    charges_enabled: boolean
+    payouts_enabled: boolean
+    details_submitted: boolean
+    accepts_cards: boolean
+    synced_at: string | null
+  } | null
+  totals_30d: { captured: number; fees: number }
+  payments: { id: string; order: { id: string | null; number: string | null }; status: OrderCard['status']; amount: string; fee_total: string; amount_refunded: string; at: string | null }[]
 }

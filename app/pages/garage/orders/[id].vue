@@ -74,6 +74,8 @@ async function act(path: string, body?: Record<string, unknown>) {
       {{ order.cancelled_by ? $t(`order.cancelledBy.${order.cancelled_by}`) : '' }}<template v-if="order.cancel_reason && order.cancelled_by !== 'system'">: {{ order.cancel_reason }}</template>
     </p>
 
+    <OrderCardPayment v-if="order.card && order.card.status === 'awaiting'" :order="order" side="buyer" @updated="(o) => (order = o)" />
+
     <div class="grid gap-5 lg:grid-cols-3">
       <div class="space-y-5 lg:col-span-2">
         <OrderShipments :order="order" side="buyer" />
@@ -100,6 +102,7 @@ async function act(path: string, body?: Record<string, unknown>) {
           <p v-if="order.notes" class="whitespace-pre-line rounded bg-slate-50 p-2 text-slate-600">{{ order.notes }}</p>
         </section>
 
+        <OrderCardPayment v-if="order.card && order.card.status !== 'awaiting'" :order="order" side="buyer" @updated="(o) => (order = o)" />
         <OrderPoCard :order="order" side="buyer" @updated="(o) => (order = o)" />
         <OrderVehicleCard :order="order" side="buyer" />
         <OrderDeliveryCard :order="order" />

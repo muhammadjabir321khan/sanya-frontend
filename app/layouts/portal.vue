@@ -3,7 +3,7 @@ import type { SupplierRfqSummary } from '~/types/api'
 import {
   Bookmark, Bot, Boxes, Calculator, ReceiptText, ClipboardCheck, ClipboardList, Handshake, Camera, Car, Contact, Lightbulb, ChartColumn, ChartPie, Check, ChevronDown, FileText, Inbox, LayoutGrid, LifeBuoy, LogOut, MessagesSquare, Package, PanelLeftClose, Warehouse, Wrench,
   Moon, PanelLeftOpen, Plus, Settings, ShieldAlert, ShoppingBag, ShoppingCart, Star, Sun, Truck,
-  ShieldCheck, Route as RouteIcon, Megaphone, Gift, Users,
+  ShieldCheck, Route as RouteIcon, Megaphone, Gift, Users, CreditCard,
 } from 'lucide-vue-next'
 import type { Component } from 'vue'
 
@@ -86,6 +86,7 @@ const groups = computed<Group[]>(() => {
     if (auth.can('orders.view')) sell.push({ to: '/supplier/cases', label: t('nav.cases'), icon: ShieldAlert }, { to: '/supplier/reviews', label: t('nav.reviews'), icon: Star })
     if (auth.can('reports.view')) sell.push({ to: '/supplier/insights', label: t('nav.insights'), icon: Lightbulb }, { to: '/supplier/reports', label: t('nav.reports'), icon: ChartColumn })
     if (auth.can('billing.manage')) sell.push({ to: '/supplier/sponsored', label: t('nav.sponsored'), icon: Megaphone })
+    if (auth.can('billing.manage')) sell.push({ to: '/supplier/payments', label: t('nav.cardPayments'), icon: CreditCard }) // Stripe Connect
     if (auth.can('inventory.manage')) sell.push({ to: '/supplier/group-deals', label: t('nav.groupDeals'), icon: Users }) // roadmap B6
     sell.push({ to: '/rewards', label: t('nav.rewards'), icon: Gift }) // loyalty points (roadmap B5)
     out.push({ label: t('nav.groups.selling'), items: sell })
